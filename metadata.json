@@ -1,0 +1,6 @@
+{
+  "name": "DAYMARK",
+  "description": "Local-first desktop productivity application for daily planning, 6 AM/11 AM check-ins, analytics, and optional Gemini progress insights backed by SQLite.",
+  "requestFramePermissions": ["notifications"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

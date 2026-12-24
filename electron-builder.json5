@@ -1,0 +1,38 @@
+{
+  appId: 'com.daymark.desktop',
+  productName: 'DAYMARK',
+  copyright: 'Copyright © DAYMARK',
+  directories: {
+    output: 'release',
+  },
+  files: [
+    'dist/**/*',
+    'dist-electron/**/*',
+    'package.json',
+  ],
+  asar: true,
+  win: {
+    target: [
+      { target: 'nsis', arch: ['x64'] },
+      { target: 'portable', arch: ['x64'] },
+    ],
+    artifactName: 'DAYMARK-${version}-${arch}.${ext}',
+  },
+  nsis: {
+    oneClick: false,
+    allowToChangeInstallationDirectory: true,
+    createDesktopShortcut: true,
+    createStartMenuShortcut: true,
+    shortcutName: 'DAYMARK',
+  },
+  mac: {
+    category: 'public.app-category.productivity',
+    target: ['dmg', 'zip'],
+    artifactName: 'DAYMARK-${version}-${arch}.${ext}',
+  },
+  linux: {
+    category: 'Office',
+    target: ['AppImage', 'deb'],
+    artifactName: 'DAYMARK-${version}-${arch}.${ext}',
+  },
+}
