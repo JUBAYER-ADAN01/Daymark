@@ -69,7 +69,7 @@ function getPlatformInfo(): PlatformInfo {
     notificationsSupported: Notification.isSupported(),
     backgroundNotificationsSupported: true,
     backgroundNotificationsExplanation:
-      'While DAYMARK stays minimized to your system tray, 6:00 AM and 11:00 AM reminders fire automatically in local device time. If you fully quit DAYMARK or your computer is asleep/powered off at reminder time, the OS cannot deliver a notification from the app; missed reminders will appear automatically the next time DAYMARK opens.',
+      'While DAYMARK is open or minimized, 6:00 AM and 11:00 AM reminders fire automatically in local device time. If you close DAYMARK or your computer is asleep/powered off at reminder time, the OS cannot deliver a notification from the app; missed reminders will appear automatically the next time DAYMARK opens.',
     launchAtStartupSupported: startupSupported,
     databasePath: db.dbPath,
   };
@@ -128,21 +128,47 @@ function createWindow(): void {
     mainWindow.loadFile(path.join(__dirname, '..', '..', 'dist', 'index.html'));
   }
 
-  mainWindow.on('close', (event) => {
-    if (!isQuitting && tray) {
-      event.preventDefault();
-      mainWindow?.hide();
-    }
-  });
-
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
 }
 
+function createVisibleTrayIcon(): ReturnType<typeof nativeImage.createFromBitmap> {
+  // Build a crisp 16x16 raw BGRA bitmap (dark slate square with warm amber diamond)
+  const size = 16;
+  const buf = Buffer.alloc(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      const dist = Math.abs(x - 7.5) + Math.abs(y - 7.5);
+      const isCornerCut =
+        (x === 0 || x === size - 1) && (y === 0 || y === size - 1);
+      if (isCornerCut) {
+        buf[idx] = 0;
+        buf[idx + 1] = 0;
+        buf[idx + 2] = 0;
+        buf[idx + 3] = 0;
+      } else if (dist <= 4.0) {
+        // Warm amber (#E0A458 -> BGRA)
+        buf[idx] = 0x58;
+        buf[idx + 1] = 0xa4;
+        buf[idx + 2] = 0xe0;
+        buf[idx + 3] = 0xff;
+      } else {
+        // Deep charcoal (#14161B -> BGRA)
+        buf[idx] = 0x1b;
+        buf[idx + 1] = 0x16;
+        buf[idx + 2] = 0x14;
+        buf[idx + 3] = 0xff;
+      }
+    }
+  }
+  return nativeImage.createFromBitmap(buf, { width: size, height: size });
+}
+
 function createTray(): void {
   try {
-    const icon = nativeImage.createEmpty();
+    const icon = createVisibleTrayIcon();
     tray = new Tray(icon);
     tray.setToolTip('DAYMARK — Daily Planning & Progress');
     const menu = Menu.buildFromTemplate([
@@ -370,11 +396,13 @@ if (!singleInstance) {
   app.on('before-quit', () => {
     isQuitting = true;
     scheduler?.stop();
+    tray?.destroy();
+    tray = null;
     db?.close();
   });
 
   app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin' && !tray) {
+    if (process.platform !== 'darwin') {
       app.quit();
     }
   });
