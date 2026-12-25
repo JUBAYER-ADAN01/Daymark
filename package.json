@@ -1,5 +1,7 @@
 {
   "name": "daymark-desktop",
+  "description": "Local-first desktop daily planning, execution, reflection, and progress tracking application.",
+  "author": "DAYMARK",
   "private": true,
   "version": "1.0.0",
   "main": "dist-electron/electron/main.js",

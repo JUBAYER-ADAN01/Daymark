@@ -26,8 +26,9 @@ if ($nodeMajor -lt 22) {
 }
 
 Invoke-Step "[1/4] Installing project dependencies..." { npm install }
-Invoke-Step "[2/4] Ensuring Electron (35+) and electron-builder are installed..." { npm install -D electron@^35.0.0 electron-builder@^25.1.8 }
+Invoke-Step "[2/4] Ensuring Electron (35+) and electron-builder are installed..." { npm install --no-save electron@^35.0.0 electron-builder@^25.1.8 }
 Invoke-Step "[3/4] Running unit tests..." { npm test }
+$env:CSC_IDENTITY_AUTO_DISCOVERY = "false"
 Invoke-Step "[4/4] Building Windows NSIS installer and portable executable..." { npm run build:win }
 
 if (-not (Test-Path ".\release")) {
