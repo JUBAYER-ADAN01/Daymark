@@ -9,10 +9,14 @@
     'dist/**/*',
     'dist-electron/**/*',
     'dist-electron/package.json',
+    'build/icon.ico',
+    'build/icon.png',
     'package.json',
   ],
   asar: true,
+  icon: 'build/icon.png',
   win: {
+    icon: 'build/icon.ico',
     signAndEditExecutable: false,
     target: [
       { target: 'nsis', arch: ['x64'] },
@@ -26,13 +30,18 @@
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
     shortcutName: 'DAYMARK',
+    installerIcon: 'build/icon.ico',
+    uninstallerIcon: 'build/icon.ico',
+    installerHeaderIcon: 'build/icon.ico',
   },
   mac: {
+    icon: 'build/icon.png',
     category: 'public.app-category.productivity',
     target: ['dmg', 'zip'],
     artifactName: 'DAYMARK-${version}-${arch}.${ext}',
   },
   linux: {
+    icon: 'build/icon.png',
     category: 'Office',
     target: ['AppImage', 'deb'],
     artifactName: 'DAYMARK-${version}-${arch}.${ext}',

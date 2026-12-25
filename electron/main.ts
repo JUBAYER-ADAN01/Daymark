@@ -103,8 +103,20 @@ function focusWindowAndNavigate(type: ReminderType): void {
   }
 }
 
+function resolveAppIconPath(): string | undefined {
+  const candidates =
+    process.platform === 'win32'
+      ? [
+          path.join(__dirname, '..', '..', 'build', 'icon.ico'),
+          path.join(__dirname, '..', '..', 'build', 'icon.png'),
+        ]
+      : [path.join(__dirname, '..', '..', 'build', 'icon.png')];
+  return candidates.find((p) => fs.existsSync(p));
+}
+
 function createWindow(): void {
   const isDev = Boolean(process.env.VITE_DEV_SERVER_URL);
+  const iconPath = resolveAppIconPath();
   mainWindow = new BrowserWindow({
     width: 1320,
     height: 860,
@@ -113,6 +125,7 @@ function createWindow(): void {
     title: 'DAYMARK',
     backgroundColor: '#0C0D10',
     autoHideMenuBar: true,
+    icon: iconPath,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -134,31 +147,39 @@ function createWindow(): void {
 }
 
 function createVisibleTrayIcon(): ReturnType<typeof nativeImage.createFromBitmap> {
-  // Build a crisp 16x16 raw BGRA bitmap (dark slate square with warm amber diamond)
+  const iconPath = resolveAppIconPath();
+  if (iconPath) {
+    const img = nativeImage.createFromPath(iconPath);
+    if (!img.isEmpty()) {
+      return img.resize({ width: 16, height: 16 });
+    }
+  }
+  // Fallback 16x16 raw BGRA sunrise mark
   const size = 16;
   const buf = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const idx = (y * size + x) * 4;
-      const dist = Math.abs(x - 7.5) + Math.abs(y - 7.5);
+      const dx = Math.abs(x - 7.5);
       const isCornerCut =
         (x === 0 || x === size - 1) && (y === 0 || y === size - 1);
+      const isHorizon = y === 10 && dx <= 5.5;
+      const isSun = y <= 10 && y >= 6 && Math.hypot(x - 7.5, y - 10) <= 4.0 && Math.hypot(x - 7.5, y - 10) >= 2.2;
+      const isTick = x >= 7 && x <= 8 && y >= 2 && y <= 4;
       if (isCornerCut) {
         buf[idx] = 0;
         buf[idx + 1] = 0;
         buf[idx + 2] = 0;
         buf[idx + 3] = 0;
-      } else if (dist <= 4.0) {
-        // Warm amber (#E0A458 -> BGRA)
-        buf[idx] = 0x58;
-        buf[idx + 1] = 0xa4;
-        buf[idx + 2] = 0xe0;
+      } else if (isHorizon || isSun || isTick) {
+        buf[idx] = 0x52;
+        buf[idx + 1] = 0x9f;
+        buf[idx + 2] = 0xde;
         buf[idx + 3] = 0xff;
       } else {
-        // Deep charcoal (#14161B -> BGRA)
         buf[idx] = 0x1b;
-        buf[idx + 1] = 0x16;
-        buf[idx + 2] = 0x14;
+        buf[idx + 1] = 0x15;
+        buf[idx + 2] = 0x13;
         buf[idx + 3] = 0xff;
       }
     }

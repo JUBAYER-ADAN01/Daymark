@@ -73,9 +73,12 @@ export function Sidebar({
             aria-hidden="true"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M3 12.5H13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              <path d="M4.5 10.5A3.5 3.5 0 0 1 11.5 10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              <path d="M8 3.2V4.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M8 2.4V3.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M4.1 4.1L5.1 5.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M11.9 4.1L10.9 5.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M4.8 10.6A3.2 3.2 0 0 1 11.2 10.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M2.5 10.7H13.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M5.2 13.1H10.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.65" />
             </svg>
           </div>
           <span className="font-serif text-lg font-semibold tracking-tight text-ink whitespace-nowrap">
