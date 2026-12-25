@@ -8,7 +8,7 @@ function Invoke-Step {
   Write-Host $Label
   & $Command
   if ($LASTEXITCODE -ne 0) {
-    throw "Step failed with exit code $LASTEXITCODE: $Label"
+    throw "Step failed with exit code ${LASTEXITCODE}: $Label"
   }
 }
 
